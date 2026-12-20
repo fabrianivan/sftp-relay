@@ -58,11 +58,11 @@ type Event struct {
 
 // Actor represents who/what initiated the action.
 type Actor struct {
-	Type     string `json:"type"`      // "user", "system", "scheduler"
-	User     string `json:"user"`      // OS username
-	Hostname string `json:"hostname"`  // machine name
-	PID      int    `json:"pid"`       // process ID
-	Mode     string `json:"mode"`      // "gui", "headless", "once"
+	Type     string `json:"type"`     // "user", "system", "scheduler"
+	User     string `json:"user"`     // OS username
+	Hostname string `json:"hostname"` // machine name
+	PID      int    `json:"pid"`      // process ID
+	Mode     string `json:"mode"`     // "gui", "headless", "once"
 }
 
 // Endpoint represents an SFTP server in the audit context.
@@ -75,13 +75,13 @@ type Endpoint struct {
 
 // FileInfo contains details about a transferred file.
 type FileInfo struct {
-	Name         string    `json:"name"`
-	Size         int64     `json:"size"`
-	ModTime      time.Time `json:"mod_time"`
-	SHA256       string    `json:"sha256,omitempty"`
-	SourcePath   string    `json:"source_path"`
-	TargetPath   string    `json:"target_path,omitempty"`
-	ArchivePath  string    `json:"archive_path,omitempty"`
+	Name        string    `json:"name"`
+	Size        int64     `json:"size"`
+	ModTime     time.Time `json:"mod_time"`
+	SHA256      string    `json:"sha256,omitempty"`
+	SourcePath  string    `json:"source_path"`
+	TargetPath  string    `json:"target_path,omitempty"`
+	ArchivePath string    `json:"archive_path,omitempty"`
 }
 
 // Logger writes audit events to persistent storage.
@@ -182,17 +182,22 @@ func (l *Logger) TransferStarted(ctx context.Context, source, target *Endpoint, 
 
 // TransferCompleted logs a successful file transfer.
 func (l *Logger) TransferCompleted(ctx context.Context, source, target *Endpoint, file *FileInfo, duration time.Duration) error {
-	return l.Log(ctx, Event{
+	event := Event{
 		EventType: EventTransferCompleted,
 		Status:    StatusSuccess,
 		Source:    source,
 		Target:    target,
 		File:      file,
 		Duration:  &duration,
-		Details: map[string]interface{}{
+	}
+	// A zero duration would give +Inf or NaN, which encoding/json refuses,
+	// and the whole event would be lost.
+	if file != nil && duration > 0 {
+		event.Details = map[string]interface{}{
 			"bytes_per_second": float64(file.Size) / duration.Seconds(),
-		},
-	})
+		}
+	}
+	return l.Log(ctx, event)
 }
 
 // TransferFailed logs a failed file transfer.

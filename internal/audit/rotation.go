@@ -29,7 +29,7 @@ func Rotate(opts RotateOptions) error {
 	if err != nil {
 		return fmt.Errorf("stat log file: %w", err)
 	}
-	
+
 	// Skip if file is empty
 	if info.Size() == 0 {
 		return nil
@@ -40,9 +40,9 @@ func Rotate(opts RotateOptions) error {
 	dir := filepath.Dir(opts.LogPath)
 	base := strings.TrimSuffix(filepath.Base(opts.LogPath), filepath.Ext(opts.LogPath))
 	ext := filepath.Ext(opts.LogPath)
-	
+
 	rotatedPath := filepath.Join(dir, fmt.Sprintf("%s-%s%s", base, timestamp, ext))
-	
+
 	// If today's rotated file already exists, append a counter
 	if _, err := os.Stat(rotatedPath); err == nil {
 		for i := 1; i < 100; i++ {

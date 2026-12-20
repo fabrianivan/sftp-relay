@@ -11,13 +11,13 @@ import (
 
 // Filter specifies criteria for querying audit events.
 type Filter struct {
-	EventTypes []EventType   // Filter by event types
-	Status     []Status      // Filter by status
-	StartTime  *time.Time    // Events after this time
-	EndTime    *time.Time    // Events before this time
-	Filename   string        // Filter by file name (substring match)
-	Hostname   string        // Filter by hostname
-	Limit      int           // Maximum number of events to return (0 = unlimited)
+	EventTypes []EventType // Filter by event types
+	Status     []Status    // Filter by status
+	StartTime  *time.Time  // Events after this time
+	EndTime    *time.Time  // Events before this time
+	Filename   string      // Filter by file name (substring match)
+	Hostname   string      // Filter by hostname
+	Limit      int         // Maximum number of events to return (0 = unlimited)
 }
 
 // Reader reads and queries audit log files.
@@ -43,7 +43,7 @@ func (r *Reader) Query(filter Filter) ([]Event, error) {
 
 	var events []Event
 	scanner := bufio.NewScanner(f)
-	
+
 	for scanner.Scan() {
 		var event Event
 		if err := json.Unmarshal(scanner.Bytes(), &event); err != nil {

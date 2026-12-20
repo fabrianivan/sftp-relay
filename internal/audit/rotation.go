@@ -113,6 +113,12 @@ func compressFile(path string) error {
 		return err
 	}
 
+	// Close the source before removing it: Windows cannot delete a file
+	// that is still open.
+	if err := src.Close(); err != nil {
+		return err
+	}
+
 	// Remove original file after successful compression
 	return os.Remove(path)
 }

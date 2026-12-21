@@ -29,7 +29,7 @@ func Rotate(opts RotateOptions) error {
 	if err != nil {
 		return fmt.Errorf("stat log file: %w", err)
 	}
-	
+
 	// Skip if file is empty
 	if info.Size() == 0 {
 		return nil
@@ -40,9 +40,9 @@ func Rotate(opts RotateOptions) error {
 	dir := filepath.Dir(opts.LogPath)
 	base := strings.TrimSuffix(filepath.Base(opts.LogPath), filepath.Ext(opts.LogPath))
 	ext := filepath.Ext(opts.LogPath)
-	
+
 	rotatedPath := filepath.Join(dir, fmt.Sprintf("%s-%s%s", base, timestamp, ext))
-	
+
 	// If today's rotated file already exists, append a counter
 	if _, err := os.Stat(rotatedPath); err == nil {
 		for i := 1; i < 100; i++ {
@@ -110,6 +110,12 @@ func compressFile(path string) error {
 
 	if err := dst.Close(); err != nil {
 		_ = os.Remove(gzPath)
+		return err
+	}
+
+	// Close the source before removing it: Windows cannot delete a file
+	// that is still open.
+	if err := src.Close(); err != nil {
 		return err
 	}
 

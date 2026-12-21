@@ -164,3 +164,20 @@ func TestFilePermissions(t *testing.T) {
 		t.Errorf("expected permissions 0600, got %o", info.Mode().Perm())
 	}
 }
+
+func TestTransferCompletedZeroDuration(t *testing.T) {
+	logPath := filepath.Join(t.TempDir(), "audit.log")
+	logger, err := New(Options{LogPath: logPath, Mode: "test"})
+	if err != nil {
+		t.Fatalf("New() failed: %v", err)
+	}
+	defer logger.Close()
+
+	ctx := context.Background()
+	for _, size := range []int64{0, 1024} {
+		file := &FileInfo{Name: "fast.csv", Size: size, SourcePath: "/outbox/fast.csv"}
+		if err := logger.TransferCompleted(ctx, nil, nil, file, 0); err != nil {
+			t.Errorf("TransferCompleted(size=%d, duration=0) failed: %v", size, err)
+		}
+	}
+}

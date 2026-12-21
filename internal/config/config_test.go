@@ -162,7 +162,7 @@ func TestResolve(t *testing.T) {
 	if got := Resolve(base, "history.json"); got != filepath.Join("cfg", "history.json") {
 		t.Fatalf("got %s", got)
 	}
-	abs := filepath.Join(string(filepath.Separator), "var", "x")
+	abs := filepath.Join(t.TempDir(), "x")
 	if got := Resolve(base, abs); got != abs {
 		t.Fatalf("absolute path changed: %s", got)
 	}
